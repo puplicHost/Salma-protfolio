@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Salma Sofy</title>
+    <link rel="stylesheet" href="admin.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <!-- ============== LOGIN PAGE ============== -->
+    <div id="login-page" class="page login-page">
+        <div class="login-bg-shape shape-1"></div>
+        <div class="login-bg-shape shape-2"></div>
+        <div class="login-bg-shape shape-3"></div>
+
+        <div class="login-card">
+            <div class="login-icon">
+                <i class='bx bx-shield-quarter'></i>
+            </div>
+            <h1>Welcome Back</h1>
+            <p>Sign in to manage your portfolio</p>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <div class="input-wrap">
+                        <i class='bx bx-envelope'></i>
+                        <input type="email" id="email" placeholder="admin@example.com" required autocomplete="email">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrap">
+                        <i class='bx bx-lock-alt'></i>
+                        <input type="password" id="password" placeholder="Enter your password" required autocomplete="current-password">
+                        <button type="button" class="toggle-password" id="toggle-password" aria-label="Toggle password">
+                            <i class='bx bx-hide'></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox-wrap">
+                        <input type="checkbox" id="remember">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="index.html" class="back-link"><i class='bx bx-arrow-back'></i> Back to site</a>
+                </div>
+
+                <button type="submit" class="btn-primary" id="login-btn">
+                    <span>Sign In</span>
+                    <i class='bx bx-right-arrow-alt'></i>
+                </button>
+
+                <p id="login-error" class="error-msg"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============== DASHBOARD ============== -->
+    <div id="dashboard-page" class="page dashboard-page" style="display:none">
+        <header class="admin-header">
+            <div class="header-left">
+                <div class="header-logo">
+                    <i class='bx bx-code-alt'></i>
+                    <span>Admin</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <a href="index.html" class="header-link" target="_blank">
+                    <i class='bx bx-link-external'></i> View Site
+                </a>
+                <div class="user-menu">
+                    <div class="user-avatar" id="user-avatar">S</div>
+                    <span id="admin-email">admin@example.com</span>
+                </div>
+                <button id="logout-btn" class="btn-logout" title="Sign out">
+                    <i class='bx bx-log-out'></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="admin-container">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="--c:#38bdf8">
+                        <i class='bx bx-folder-open'></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="stat-total">0</h3>
+                        <p>Total Projects</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="--c:#10b981">
+                        <i class='bx bx-check-circle'></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="stat-active">0</h3>
+                        <p>Active</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="--c:#f59e0b">
+                        <i class='bx bx-time'></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="stat-latest">-</h3>
+                        <p>Last Added</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toolbar -->
+            <div class="admin-toolbar">
+                <div class="toolbar-left">
+                    <h2>Projects</h2>
+                    <span class="subtitle" id="projects-count">0 items</span>
+                </div>
+                <div class="toolbar-right">
+                    <div class="search-wrap">
+                        <i class='bx bx-search'></i>
+                        <input type="text" id="search-input" placeholder="Search projects...">
+                    </div>
+                    <button id="add-project-btn" class="btn-primary">
+                        <i class='bx bx-plus'></i> New Project
+                    </button>
+                </div>
+            </div>
+
+            <!-- Projects Grid -->
+            <div id="projects-list" class="projects-grid">
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Loading projects...</p>
+                </div>
+            </div>
+
+            <div id="empty-state" class="empty-state" style="display:none">
+                <i class='bx bx-package'></i>
+                <h3>No projects yet</h3>
+                <p>Click "New Project" to add your first one</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============== PROJECT MODAL ============== -->
+    <div id="project-modal" class="modal" style="display:none">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">
+                    <i class='bx bx-plus-circle'></i>
+                    <span>Add Project</span>
+                </h2>
+                <button class="modal-close" id="modal-close" aria-label="Close">
+                    <i class='bx bx-x'></i>
+                </button>
+            </div>
+
+            <form id="project-form" class="modal-body">
+                <input type="hidden" id="project-id">
+
+                <div class="form-group">
+                    <label for="p-title">
+                        <i class='bx bx-text'></i> Title
+                    </label>
+                    <input type="text" id="p-title" placeholder="Project title" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="p-company">
+                        <i class='bx bx-buildings'></i> Company
+                    </label>
+                    <input type="text" id="p-company" placeholder="e.g. Nabaj Development">
+                </div>
+
+                <div class="form-group">
+                    <label for="p-description">
+                        <i class='bx bx-detail'></i> Description
+                    </label>
+                    <input type="text" id="p-description" placeholder="Short description" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="p-url">
+                        <i class='bx bx-link'></i> Project URL
+                    </label>
+                    <input type="url" id="p-url" placeholder="https://..." required>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <i class='bx bx-image'></i> Image
+                    </label>
+                    <div class="image-upload-area" id="drop-zone">
+                        <input type="file" id="p-image" accept="image/*" hidden>
+                        <div class="upload-placeholder">
+                            <i class='bx bx-cloud-upload'></i>
+                            <p>Click to upload or paste URL below</p>
+                        </div>
+                        <div id="image-preview" class="image-preview"></div>
+                    </div>
+                    <div class="image-url-row">
+                        <input type="text" id="p-image-url" placeholder="...or paste image URL">
+                    </div>
+                </div>
+            </form>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" id="cancel-btn">Cancel</button>
+                <button type="submit" class="btn-primary" id="save-btn" form="project-form">
+                    <i class='bx bx-save'></i>
+                    <span>Save Project</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============== CONFIRM MODAL ============== -->
+    <div id="confirm-modal" class="modal" style="display:none">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content modal-sm">
+            <div class="confirm-icon">
+                <i class='bx bx-trash'></i>
+            </div>
+            <h3 id="confirm-title">Delete project?</h3>
+            <p id="confirm-message">This action cannot be undone.</p>
+            <div class="confirm-actions">
+                <button type="button" class="btn-cancel" id="confirm-cancel">Cancel</button>
+                <button type="button" class="btn-danger" id="confirm-ok">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============== TOAST CONTAINER ============== -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="admin.js"></script>
+</body>
+</html>
